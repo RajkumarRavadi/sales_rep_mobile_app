@@ -9,6 +9,7 @@ import { colors } from '@/theme';
 export default function TabsLayout() {
   return (
     <Tabs tabBar={() => null} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.mist } }}>
+      <Tabs.Screen name="home" />
       <Tabs.Screen name="customers" />
     </Tabs>
   );

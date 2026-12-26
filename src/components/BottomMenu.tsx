@@ -11,7 +11,7 @@ type MenuKey = 'home' | 'route' | 'order' | 'customers' | 'items';
 
 /** Give an entry its `href` when its screen is built. Until then it shows but does nothing. */
 const entries: { key: MenuKey; label: string; icon: IconName; href?: Href }[] = [
-  { key: 'home', label: 'Home', icon: 'home' },
+  { key: 'home', label: 'Home', icon: 'home', href: '/home' },
   { key: 'route', label: 'Route', icon: 'route' },
   { key: 'order', label: 'New order', icon: 'plus' },
   { key: 'customers', label: 'Customers', icon: 'customers', href: '/customers' },

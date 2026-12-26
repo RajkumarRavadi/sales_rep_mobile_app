@@ -6,7 +6,7 @@ import { Text } from '@/components/Text';
 import { dialNumber, formatDay, formatMoney, whatsappNumber } from '@/lib/format';
 import { colors, fonts, radius, space } from '@/theme';
 
-import { CircleButton, IconTile, InfoRow, openLink, Section, StatTile, TileGrid } from './parts';
+import { CircleButton, IconTile, InfoRow, openLink, Section, StatTile, TileGrid } from '@/components/Blocks';
 import type { Overview } from './useCustomerDetail';
 
 type About = Overview['about'];

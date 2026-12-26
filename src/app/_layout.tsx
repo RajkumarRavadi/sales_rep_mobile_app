@@ -33,7 +33,7 @@ export default function RootLayout() {
     const before = previous.current;
     previous.current = status;
     if (before === 'loading' || before === status) return;
-    router.replace(status === 'signedIn' ? '/customers' : '/sign-in');
+    router.replace(status === 'signedIn' ? '/home' : '/sign-in');
   }, [status]);
 
   useEffect(() => {
@@ -54,6 +54,12 @@ export default function RootLayout() {
           <Stack.Protected guard={signedIn} redirectTo="sign-in">
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="customer/[id]" />
+            <Stack.Screen name="more" />
+            <Stack.Screen name="alerts" />
+            <Stack.Screen name="results/targets" />
+            <Stack.Screen name="results/reports" />
+            <Stack.Screen name="results/incentives" />
+            <Stack.Screen name="results/leaderboard" />
           </Stack.Protected>
         </Stack>
       </QueryClientProvider>

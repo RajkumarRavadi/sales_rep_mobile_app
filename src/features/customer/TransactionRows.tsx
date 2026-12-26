@@ -5,7 +5,7 @@ import { Text } from '@/components/Text';
 import { formatDay, formatMoney, formatShortMoney, formatMonth, plural } from '@/lib/format';
 import { colors, radius, space } from '@/theme';
 
-import { StatTile, TileGrid } from './parts';
+import { StatTile, TileGrid } from '@/components/Blocks';
 import type { InvoiceRow, InvoicesSummary, OrderRow, OrdersSummary } from './useCustomerDetail';
 
 export function OrdersSummaryTiles({ summary }: { summary: OrdersSummary }) {

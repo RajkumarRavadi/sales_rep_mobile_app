@@ -12,12 +12,13 @@ import { Notice } from '@/components/Notice';
 import { ProblemView } from '@/components/ProblemView';
 import { Text } from '@/components/Text';
 import { TextButton } from '@/components/TextButton';
+import { UnderlineTabs } from '@/components/UnderlineTabs';
+import { Switch } from '@/components/Blocks';
 import { fileSource } from '@/lib/api';
 import { colors, radius, size, space } from '@/theme';
 
 import { AboutTab } from './AboutTab';
 import { InsightsTab } from './InsightsTab';
-import { Switch } from './parts';
 import { InvoiceLine, InvoicesSummaryTiles, OrderLine, OrdersSummaryTiles } from './TransactionRows';
 import {
   type InvoiceRow,
@@ -106,7 +107,7 @@ export function CustomerScreen() {
               </View>
             </View>
 
-            <Tabs value={tab} onChange={setTab} />
+            <UnderlineTabs tabs={TABS} value={tab} onChange={setTab} />
 
             {overview.isRefetchError && <Notice text="Could not refresh. This is what we loaded before." />}
 
@@ -204,31 +205,6 @@ function Banner({ top }: { top: number }) {
   return <View style={[styles.banner, { height: 110 + top }]} />;
 }
 
-function Tabs({ value, onChange }: { value: Tab; onChange: (tab: Tab) => void }) {
-  return (
-    <View accessibilityRole="tablist" style={styles.tabs}>
-      {TABS.map((tab) => {
-        const on = tab.id === value;
-        return (
-          <Pressable
-            key={tab.id}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: on }}
-            onPress={() => onChange(tab.id)}
-            style={styles.tab}
-          >
-            <View style={[styles.tabLabel, on && styles.tabOn]}>
-              <Text variant="control" color={on ? colors.blue : colors.grey}>
-                {tab.label}
-              </Text>
-            </View>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
 function TabLoading() {
   return (
     <View accessible accessibilityLabel="Loading" accessibilityState={{ busy: true }} style={styles.loading}>
@@ -281,10 +257,6 @@ const styles = StyleSheet.create({
   identity: { flexDirection: 'row', gap: space.md, paddingHorizontal: space.xs },
   logo: { marginTop: -40, padding: 4, borderRadius: 22, backgroundColor: colors.mist, alignSelf: 'flex-start' },
   names: { flex: 1, minWidth: 0, gap: 2, paddingTop: 2 },
-  tabs: { flexDirection: 'row', gap: 22, paddingHorizontal: space.xs },
-  tab: { minHeight: size.touch, justifyContent: 'center' },
-  tabLabel: { paddingVertical: 5, borderBottomWidth: 3, borderBottomColor: 'transparent' },
-  tabOn: { borderBottomColor: colors.blue },
   txnHeader: { gap: space.md },
   txnProblem: { gap: space.xs },
   none: { paddingVertical: 18, paddingHorizontal: space.xl },

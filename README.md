@@ -27,7 +27,7 @@ server address or password: it loads the app from your computer. It is for testi
 |---|---|
 | `src/app` | Routes (Expo Router). One small file per screen |
 | `src/features` | Each screen with its own parts and data loading |
-| `src/components` | Shared parts: bottom menu, buttons, card, fields, loading, messages |
+| `src/components` | Shared parts: bottom menu, buttons, card, fields, loading, messages, tiles and sections (`Blocks`), tabs, progress bar |
 | `src/theme` | Colours, text sizes, spacing, corners |
 | `src/lib` | API calls, sign-in session, number and date formats |
 
@@ -38,15 +38,22 @@ server address or password: it loads the app from your computer. It is for testi
   There is no company step: the server uses the user's default company. Each install sends its own device ID, so
   a rep can be signed in on up to five phones. The token is kept in the phone's secure storage; if the server
   rejects it, the app goes back to sign in by itself.
-- **Customers** (`src/features/customers`), with the bottom menu. Tap a customer to open it. The sign out button
-  sits in the Customers header until the Profile screen exists.
+- **Home** (`src/features/home`): the first screen after sign in, with four tabs that each load their own API:
+  Overview (sold vs target with the plan line, visits, orders, to collect, new customers, next visit,
+  "worth doing today"), Targets (still to sell, per item group), Selling (this month vs the same days last month,
+  tap a group to filter items) and My work (visits per day, conversion, receivables, days worked). The bell
+  opens Alerts; the round initials button shows who is signed in and signs out (until Profile exists).
+- **More** (`src/features/more`): All tools menu and Alerts. Tools without a screen yet show greyed out.
+- **Results** (`src/features/results`): Past targets, Reports (by month, customer, item group; Send report
+  emails it), Incentives and Leaderboard.
+- **Customers** (`src/features/customers`), with the bottom menu. Tap a customer to open it.
 - **Customer detail** (`src/features/customer`): About (credit, overdue, contact with call and WhatsApp,
   address with directions, best time to visit, GSTIN, price list, payment terms, sales team), Insights
   (monthly sales chart for 5 or 10 months, order gap, next order, average order, payment habit, top items,
   suggestions) and Transactions (orders or invoices, page by page as you scroll).
 
-Buttons that lead to screens not built yet show but do nothing: the other menu entries, add a customer, and
-new order. To connect them, set `href` in `src/components/BottomMenu.tsx`, and pass `onOrder` / `onPress` in
+Buttons that lead to screens not built yet show but do nothing: Route, Items and New order in the menu, Orders /
+Tasks / Offers on Home, most tools in More, add a customer, and new order. To connect them, set `href` in `src/components/BottomMenu.tsx`, and pass `onOrder` / `onPress` in
 `CustomersScreen.tsx`.
 
 ## Before a store build

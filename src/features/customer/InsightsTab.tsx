@@ -8,7 +8,7 @@ import { daysFromToday, formatDay, formatMoney, formatMonth, plural } from '@/li
 import { colors, space } from '@/theme';
 
 import { Avatar } from '@/components/Avatar';
-import { InfoRow, Section, StatTile, Switch, TileGrid } from './parts';
+import { InfoRow, Section, StatTile, Switch, TileGrid } from '@/components/Blocks';
 import type { Overview } from './useCustomerDetail';
 
 type Insights = Overview['insights'];

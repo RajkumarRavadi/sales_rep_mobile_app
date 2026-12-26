@@ -19,6 +19,7 @@ import { colors, radius, size, space } from '@/theme';
 
 import { AboutTab } from './AboutTab';
 import { InsightsTab } from './InsightsTab';
+import { TakeOrderButton } from '@/features/cart/TakeOrderButton';
 import { InvoiceLine, InvoicesSummaryTiles, OrderLine, OrdersSummaryTiles } from './TransactionRows';
 import {
   type InvoiceRow,
@@ -196,6 +197,7 @@ export function CustomerScreen() {
       />
       <BottomBar>
         <RoundButton icon="back" accessibilityLabel="Back" onPress={goBack} />
+        <TakeOrderButton customer={id} name={name} />
       </BottomBar>
     </View>
   );

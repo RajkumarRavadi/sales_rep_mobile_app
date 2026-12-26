@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BottomBar } from '@/components/BottomBar';
 import { BottomMenu } from '@/components/BottomMenu';
+import { CartBar } from '@/features/cart/CartControls';
 import { RoundButton } from '@/components/Button';
 import { SearchField } from '@/components/Field';
 import { Text } from '@/components/Text';
@@ -118,7 +119,10 @@ export function ItemsScreen() {
           <RoundButton icon="close" accessibilityLabel="Close search" onPress={closeSearch} />
         </BottomBar>
       ) : (
-        <BottomMenu current="items" />
+        <>
+          <CartBar />
+          <BottomMenu current="items" />
+        </>
       )}
     </KeyboardAvoidingView>
   );

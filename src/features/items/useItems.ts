@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 
+import { useActiveCustomer } from '@/features/cart/cartState';
 import { type ApiError, apiGet } from '@/lib/api';
 
 const PAGE_SIZE = 20;
@@ -16,6 +17,9 @@ export type Offer = {
   free_qty?: number;
 };
 
+/** A unit the item is sold in, with its price in the price list in use. `default` is where the app starts. */
+export type Unit = { uom: string; factor: number; rate: number | null; default: boolean };
+
 /** The minimal row every list returns, plus the fields some lists add. */
 export type ItemRow = {
   item_code: string;
@@ -29,6 +33,7 @@ export type ItemRow = {
   offer_price: number | null;
   offer: Offer | null;
   stock: number;
+  units: Unit[];
   // Top
   sold_qty?: number;
   // Overstock
@@ -64,8 +69,16 @@ export type ListParams = {
 type Page = { data: ItemRow[]; pagination: { page: number; total: number; has_next: boolean } };
 
 export function useItemList(kind: ListKind, params: ListParams, enabled = true) {
-  return useInfiniteQuery<Page, ApiError, { rows: ItemRow[]; total: number }, [string, ListKind, ListParams], number>({
-    queryKey: ['items', kind, params],
+  // While taking an order, prices come from that customer's price list and offers.
+  const customer = useActiveCustomer()?.id;
+  return useInfiniteQuery<
+    Page,
+    ApiError,
+    { rows: ItemRow[]; total: number },
+    [string, ListKind, ListParams, string | undefined],
+    number
+  >({
+    queryKey: ['items', kind, params, customer],
     queryFn: ({ pageParam, signal }) =>
       apiGet<Page>(
         METHODS[kind],
@@ -77,6 +90,7 @@ export function useItemList(kind: ListKind, params: ListParams, enabled = true) 
           sort: params.sort || undefined,
           in_stock: params.in_stock ? 1 : undefined,
           with_offer: params.with_offer ? 1 : undefined,
+          customer,
         },
         signal,
       ),
@@ -119,6 +133,7 @@ export type ItemDetail = {
   price: { rate: number; uom: string; price_list: string | null; offer_price: number | null; offer: Offer | null } | null;
   prices: { price_list: string; uom: string | null; rate: number; currency: string | null; customer: string | null; valid_upto: string | null }[];
   uoms: { uom: string; factor: number; is_stock_uom: boolean; is_sales_uom: boolean }[];
+  units: Unit[];
   stock: {
     total: number;
     reserved: number;
@@ -133,8 +148,12 @@ export type ItemDetail = {
   similar: ItemRow[];
 };
 
-export const useItemDetail = (code: string) =>
-  useQuery<ItemDetail, ApiError>({
-    queryKey: ['item', code],
-    queryFn: ({ signal }) => apiGet<ItemDetail>('sales_rep.api.items.item_details.get_item_details', { item_code: code }, signal),
+export function useItemDetail(code: string) {
+  const customer = useActiveCustomer()?.id;
+  return useQuery<ItemDetail, ApiError>({
+    queryKey: ['item', code, customer],
+    queryFn: ({ signal }) =>
+      apiGet<ItemDetail>('sales_rep.api.items.item_details.get_item_details', { item_code: code, customer }, signal),
+    enabled: !!code,
   });
+}

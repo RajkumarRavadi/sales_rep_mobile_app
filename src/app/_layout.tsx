@@ -64,6 +64,10 @@ export default function RootLayout() {
             <Stack.Screen name="item-list" />
             <Stack.Screen name="item/[code]" />
             <Stack.Screen name="transactions" />
+            <Stack.Screen name="cart" />
+            <Stack.Screen name="checkout" />
+            <Stack.Screen name="order-placed" options={{ gestureEnabled: false }} />
+            <Stack.Screen name="carts" />
             <Stack.Screen name="transaction/[doctype]/[name]" />
           </Stack.Protected>
         </Stack>

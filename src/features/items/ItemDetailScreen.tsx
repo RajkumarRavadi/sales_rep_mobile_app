@@ -6,6 +6,8 @@ import { IconTile, InfoRow, Section, StatTile, TileGrid } from '@/components/Blo
 import { Card } from '@/components/Card';
 import { ProgressBar } from '@/components/ProgressBar';
 import { Text } from '@/components/Text';
+import { CartButton } from '@/features/cart/CartControls';
+import { ItemCartCard } from '@/features/cart/ItemCartCard';
 import { ResultLayout } from '@/features/results/ResultLayout';
 import { fileSource } from '@/lib/api';
 import { formatCount, formatDay, formatMoney } from '@/lib/format';
@@ -21,10 +23,16 @@ export function ItemDetailScreen() {
   const query = useItemDetail(code);
 
   return (
-    <ResultLayout title={query.data?.item.item_name ?? name ?? code} subtitle={`Code ${code}`} query={query}>
+    <ResultLayout
+      title={query.data?.item.item_name ?? name ?? code}
+      subtitle={`Code ${code}`}
+      query={query}
+      actions={<CartButton />}
+    >
       {(data) => (
         <>
           <Top data={data} />
+          <ItemCartCard data={data} />
           <Prices data={data} />
           <Stock data={data} />
           {data.offers.length > 0 ? (

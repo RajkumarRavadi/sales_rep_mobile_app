@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { Text } from '@/components/Text';
+import { RowCartControl } from '@/features/cart/CartControls';
 import { fileSource } from '@/lib/api';
 import { formatCount, formatDay, formatMoney } from '@/lib/format';
 import { colors, radius, space } from '@/theme';
@@ -91,6 +92,7 @@ export const ItemRowView = memo(function ItemRowView({ row, kind, first, last }:
               {row.arriving_on ? `${qty(row.incoming_qty ?? 0)} coming` : `${qty(row.stock)} ${row.uom}`}
             </Text>
           </View>
+          <RowCartControl row={row} />
         </View>
       </View>
     </Pressable>

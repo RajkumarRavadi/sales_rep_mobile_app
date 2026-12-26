@@ -4,6 +4,7 @@ import { Modal, Pressable, StyleSheet, Switch as Toggle, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BottomBar } from '@/components/BottomBar';
+import { CartBar } from '@/features/cart/CartControls';
 import { Button, RoundButton } from '@/components/Button';
 import { Text } from '@/components/Text';
 import { UnderlineTabs } from '@/components/UnderlineTabs';
@@ -73,6 +74,7 @@ export function ItemListScreen() {
           </>
         }
       />
+      <CartBar />
       <BottomBar>
         <RoundButton icon="back" accessibilityLabel="Back" onPress={goBack} />
         <RoundButton icon="search" accessibilityLabel="Search items" onPress={() => router.navigate('/items')} />

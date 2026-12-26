@@ -197,9 +197,9 @@ function Stock({ data }: { data: ItemDetail }) {
           </View>
         ))
       )}
-      {incoming.map((line) => (
+      {incoming.map((line, index) => (
         <InfoRow
-          key={line.purchase_order}
+          key={`${line.purchase_order}-${index}`}
           lead={<IconTile icon="truck" tone={line.late ? 'orange' : 'blue'} />}
           title={`${qty(line.qty)} ${item.stock_uom} coming`}
           detail={line.expected_on ? `${line.late ? 'Was due' : 'Arrives'} ${formatDay(line.expected_on)}` : 'Date not set'}

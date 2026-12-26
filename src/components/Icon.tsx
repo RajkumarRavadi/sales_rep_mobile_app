@@ -73,7 +73,7 @@ export function Icon({ name, size = 24, color }: Props) {
       strokeLinejoin="round"
     >
       {icon.circles?.map(([cx, cy, r]) => (
-        <Circle key={`${cx},${cy}`} cx={cx} cy={cy} r={r} />
+        <Circle key={`${cx},${cy},${r}`} cx={cx} cy={cy} r={r} />
       ))}
       <Path d={icon.d} />
     </Svg>

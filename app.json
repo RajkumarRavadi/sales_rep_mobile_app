@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "Sales Rep",
+    "slug": "sales-rep",
+    "scheme": "salesrep",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "platforms": ["ios", "android"],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "softwareKeyboardLayoutMode": "resize",
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-image",
+      "expo-secure-store",
+      ["expo-splash-screen", { "backgroundColor": "#F2F4F8" }]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

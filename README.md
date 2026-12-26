@@ -7,7 +7,18 @@ React Native app (Expo) for Android phones, iPhone and iPad. It talks to the `sa
 1. `npm install`
 2. Copy `.env.example` to `.env` and set your ERPNext address.
 3. `npm run dev:login` and sign in with a Sales Rep user. This stands in for the sign in screen until it is built.
-4. `npx expo start`, then open it on a phone, emulator or simulator.
+4. Open it on a phone on the same Wi-Fi as your computer. Saving code updates the phone straight away.
+   - **Test app (Android):** install the APK once (see below), run `npx expo start`, and scan the QR code.
+   - **Expo Go (Android or iPhone):** install Expo Go from the store, run `npx expo start --go`, and scan the QR code.
+     Expo Go must support the Expo SDK in `package.json`.
+
+If the phone cannot reach the computer, add `--tunnel` to the command.
+
+## Android test app
+
+GitHub builds it: **Actions > Android test app > latest run > Artifacts > sales-rep-test.apk**. It rebuilds by itself
+when `app.json` or the installed packages change; that is the only time you need to install it again. It holds no
+server address or password: it loads the app from your computer. It is for testing, not for reps or the Play Store.
 
 `npm run typecheck` checks the code.
 
@@ -29,4 +40,5 @@ entries, add a customer, opening a customer, and new order. To connect them, set
 
 ## Before a store build
 
-Set `ios.bundleIdentifier`, `android.package` and the app icon in `app.json`.
+Confirm the app ID (`com.rarasolutions.salesrep` for now) and set the app icon in `app.json`. The ID cannot change once
+the app is in a store.

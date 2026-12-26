@@ -1,0 +1,48 @@
+name: Android test app
+
+# Builds the APK that loads the app live from a developer's computer.
+# Screen changes do not need a new one, so it only runs when the phone side changes.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - app.json
+      - package-lock.json
+      - .github/workflows/android-test-app.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-test-app
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      EXPO_NO_TELEMETRY: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npx expo prebuild --platform android --no-install
+      - name: Build
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+      - run: mv android/app/build/outputs/apk/debug/app-debug.apk sales-rep-test.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          path: sales-rep-test.apk
+          archive: false
+          if-no-files-found: error

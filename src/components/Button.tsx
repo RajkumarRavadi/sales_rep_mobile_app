@@ -9,14 +9,13 @@ type ButtonProps = {
   label: string;
   onPress: () => void;
   icon?: IconName;
-  /** `main` fills the row in blue; `second` is light blue and as wide as its label. */
-  kind?: 'main' | 'second';
+  /** `main` fills the row in blue; `second` is light blue and as wide as its label; `light` is white on blue. */
+  kind?: 'main' | 'second' | 'light';
   disabled?: boolean;
 };
 
 export function Button({ label, onPress, icon, kind = 'main', disabled }: ButtonProps) {
-  const main = kind === 'main';
-  const ink = main ? colors.white : colors.blue;
+  const ink = kind === 'main' ? colors.white : colors.blue;
   return (
     <Pressable
       accessibilityRole="button"
@@ -24,7 +23,7 @@ export function Button({ label, onPress, icon, kind = 'main', disabled }: Button
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        main ? styles.main : styles.second,
+        styles[kind],
         (pressed || disabled) && styles.faded,
       ]}
     >
@@ -69,6 +68,7 @@ const styles = StyleSheet.create({
   },
   main: { flex: 1, paddingHorizontal: 12, backgroundColor: colors.blue },
   second: { paddingHorizontal: 16, backgroundColor: colors.lightBlue },
+  light: { flex: 1, paddingHorizontal: 20, backgroundColor: colors.white },
   round: {
     width: size.button,
     height: size.button,

@@ -6,8 +6,7 @@ React Native app (Expo) for Android phones, iPhone and iPad. It talks to the `sa
 
 1. `npm install`
 2. Copy `.env.example` to `.env` and set your ERPNext address.
-3. `npm run dev:login` and sign in with a Sales Rep user. This stands in for the sign in screen until it is built.
-4. Open it on a phone on the same Wi-Fi as your computer. Saving code updates the phone straight away.
+3. Open it on a phone on the same Wi-Fi as your computer. Saving code updates the phone straight away.
    - **Test app (Android):** install the APK once (see below), run `npx expo start`, and scan the QR code.
    - **Expo Go (Android or iPhone):** install Expo Go from the store, run `npx expo start --go`, and scan the QR code.
      Expo Go must support the Expo SDK in `package.json`.
@@ -30,13 +29,25 @@ server address or password: it loads the app from your computer. It is for testi
 | `src/features` | Each screen with its own parts and data loading |
 | `src/components` | Shared parts: bottom menu, buttons, card, fields, loading, messages |
 | `src/theme` | Colours, text sizes, spacing, corners |
-| `src/lib` | API calls, sign-in token, number formats |
+| `src/lib` | API calls, sign-in session, number and date formats |
 
 ## Built so far
 
-Customers, with the bottom menu. Buttons that lead to screens not built yet show but do nothing: the other menu
-entries, add a customer, opening a customer, and new order. To connect them, set `href` in
-`src/components/BottomMenu.tsx`, and pass `onOpen` / `onOrder` / `onPress` in `CustomersScreen.tsx`.
+- **Sign in** (`src/features/auth`): opening screen, then username / email / mobile, then password, with
+  Show / Hide and Forgot password (ERPNext emails a reset link; the site must have outgoing email set up).
+  There is no company step: the server uses the user's default company. Each install sends its own device ID, so
+  a rep can be signed in on up to five phones. The token is kept in the phone's secure storage; if the server
+  rejects it, the app goes back to sign in by itself.
+- **Customers** (`src/features/customers`), with the bottom menu. Tap a customer to open it. The sign out button
+  sits in the Customers header until the Profile screen exists.
+- **Customer detail** (`src/features/customer`): About (credit, overdue, contact with call and WhatsApp,
+  address with directions, best time to visit, GSTIN, price list, payment terms, sales team), Insights
+  (monthly sales chart for 5 or 10 months, order gap, next order, average order, payment habit, top items,
+  suggestions) and Transactions (orders or invoices, page by page as you scroll).
+
+Buttons that lead to screens not built yet show but do nothing: the other menu entries, add a customer, and
+new order. To connect them, set `href` in `src/components/BottomMenu.tsx`, and pass `onOrder` / `onPress` in
+`CustomersScreen.tsx`.
 
 ## Before a store build
 

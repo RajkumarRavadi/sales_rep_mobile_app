@@ -31,6 +31,12 @@ export const colors = {
   fieldLine: '#C9D1DF',
   /** Grey blocks shown while loading */
   bone: '#DFE4ED',
+  /** Chart bars that are not selected */
+  barLight: '#B9CBFA',
+  /** Overdue part of the credit bar */
+  overdueBar: '#E8762C',
+  /** Big mark on the blue opening screen */
+  blueShade: '#2A58EC',
 } as const;
 
 /** Each weight of Plus Jakarta Sans is its own font file on a phone. */

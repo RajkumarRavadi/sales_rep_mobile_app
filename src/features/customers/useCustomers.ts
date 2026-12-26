@@ -31,7 +31,7 @@ export type CustomerFilters = { list: 'mine' | 'all'; overdue: boolean; search: 
 
 function fetchCustomers({ list, overdue, search }: CustomerFilters, page: number, signal: AbortSignal) {
   return apiGet<CustomerPage>(
-    'sales_rep.api.customer.get_customers',
+    'sales_rep.api.customers.customer_listing.get_customers',
     {
       page,
       page_size: PAGE_SIZE,

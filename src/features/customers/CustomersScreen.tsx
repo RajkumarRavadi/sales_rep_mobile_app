@@ -1,18 +1,21 @@
-import { useEffect, useRef, useState } from 'react';
-import { BackHandler, FlatList, KeyboardAvoidingView, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Alert, BackHandler, FlatList, KeyboardAvoidingView, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BottomBar } from '@/components/BottomBar';
 import { BottomMenu } from '@/components/BottomMenu';
-import { Button, RoundButton } from '@/components/Button';
+import { RoundButton } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { SearchField } from '@/components/Field';
 import { Bone, LoadingRows } from '@/components/Loading';
 import { Message } from '@/components/Message';
 import { Notice } from '@/components/Notice';
+import { ProblemView } from '@/components/ProblemView';
 import { Text } from '@/components/Text';
 import type { ApiError } from '@/lib/api';
+import { signOut } from '@/features/auth/auth';
 import { formatCount, plural } from '@/lib/format';
 import { useDebounced } from '@/lib/useDebounced';
 import { colors, size, space } from '@/theme';
@@ -42,6 +45,11 @@ export function CustomersScreen() {
   const { data, error, isPending } = customers;
 
   if (data && !loadedOnce) setLoadedOnce(true);
+
+  const openCustomer = useCallback(
+    (row: Customer) => router.push({ pathname: '/customer/[id]', params: { id: row.customer, name: row.customer_name } }),
+    [],
+  );
 
   useEffect(() => {
     listRef.current?.scrollToOffset({ offset: 0, animated: false });
@@ -96,7 +104,12 @@ export function CustomersScreen() {
             data={rows}
             keyExtractor={(row) => row.customer}
             renderItem={({ item, index }) => (
-              <CustomerRow customer={item} first={index === 0} last={index === rows.length - 1} />
+              <CustomerRow
+                customer={item}
+                first={index === 0}
+                last={index === rows.length - 1}
+                onOpen={openCustomer}
+              />
             )}
             ListHeaderComponent={
               <View style={[styles.header, firstLoad && styles.headerLoading]}>
@@ -191,8 +204,17 @@ function Title({ hint }: { hint?: string }) {
         </View>
       </View>
       <RoundButton icon="addCustomer" accessibilityLabel="Add a customer" />
+      {/* Moves to the Profile screen once it is built. */}
+      <RoundButton icon="signOut" accessibilityLabel="Sign out" onPress={confirmSignOut} />
     </View>
   );
+}
+
+function confirmSignOut() {
+  Alert.alert('Sign out?', 'You will need your password to sign in again on this phone.', [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Sign out', style: 'destructive', onPress: () => signOut() },
+  ]);
 }
 
 function TitleLoading() {
@@ -243,46 +265,6 @@ const staleListText = (error: ApiError) =>
   error.kind === 'offline'
     ? 'No internet. This is the last list we loaded.'
     : 'Could not refresh. This is the last list we loaded.';
-
-const problems = {
-  offline: {
-    icon: 'offline',
-    title: 'No internet',
-    detail: 'Check your connection and try again.',
-  },
-  failed: {
-    icon: 'warning',
-    title: 'Something went wrong',
-    detail: 'Nothing is lost. Try again, or call support if it keeps happening.',
-  },
-  notAllowed: {
-    icon: 'warning',
-    title: 'Not allowed',
-    detail: 'Your account cannot see customers. Ask your manager.',
-  },
-  // The sign in screen will take over from this one.
-  signedOut: {
-    icon: 'warning',
-    title: 'Sign in again',
-    detail: 'You are signed out of this phone.',
-  },
-} as const;
-
-type ProblemViewProps = { error: ApiError; retrying: boolean; onRetry: () => void };
-
-function ProblemView({ error, retrying, onRetry }: ProblemViewProps) {
-  const { icon, title, detail } = problems[error.kind] ?? problems.failed;
-  return (
-    <View style={styles.screen}>
-      <Message icon={icon} title={title} detail={error.serverMessage ?? detail} />
-      {error.kind !== 'signedOut' && (
-        <BottomBar>
-          <Button icon="retry" label="Try again" onPress={onRetry} disabled={retrying} />
-        </BottomBar>
-      )}
-    </View>
-  );
-}
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.mist },

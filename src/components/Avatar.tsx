@@ -15,10 +15,11 @@ const initials = (name: string) =>
     .join('')
     .toUpperCase();
 
-type Props = { name: string; source: ImageSource | null };
+type Props = { name: string; source: ImageSource | null; size?: number };
 
-/** 44 px logo, or the first letters of the name when there is no logo or it fails to load. */
-export function Avatar({ name, source }: Props) {
+/** 44 px logo (or `size`), or the first letters of the name when there is no logo or it fails to load. */
+export function Avatar({ name, source, size = 44 }: Props) {
+  const box = { width: size, height: size, borderRadius: size > 44 ? 18 : radius.logo };
   const [failedUri, setFailedUri] = useState<string>();
   if (source && source.uri !== failedUri) {
     return (
@@ -28,13 +29,13 @@ export function Avatar({ name, source }: Props) {
         contentFit="cover"
         onError={() => setFailedUri(source.uri)}
         accessible={false}
-        style={styles.box}
+        style={box}
       />
     );
   }
   return (
-    <View style={[styles.box, styles.letters]}>
-      <Text variant="detailStrong" color={colors.blue} maxFontSizeMultiplier={1.2}>
+    <View style={[box, styles.letters]}>
+      <Text variant={size > 44 ? 'heading' : 'detailStrong'} color={colors.blue} maxFontSizeMultiplier={1.2}>
         {initials(name)}
       </Text>
     </View>
@@ -42,6 +43,5 @@ export function Avatar({ name, source }: Props) {
 }
 
 const styles = StyleSheet.create({
-  box: { width: 44, height: 44, borderRadius: radius.logo },
   letters: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.lightBlue },
 });

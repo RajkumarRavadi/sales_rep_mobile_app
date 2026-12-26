@@ -27,7 +27,7 @@ type Props<T> = {
 };
 
 /** Page with a title, pull to refresh, loading and problem states, and a Back button. */
-export function ResultLayout<T extends { warning?: string }>({ title, subtitle, query, children, actions }: Props<T>) {
+export function ResultLayout<T extends object>({ title, subtitle, query, children, actions }: Props<T>) {
   const insets = useSafeAreaInsets();
   const [pulling, setPulling] = useState(false);
 
@@ -41,6 +41,9 @@ export function ResultLayout<T extends { warning?: string }>({ title, subtitle, 
       />
     );
   }
+
+  // Responses for a user without a Sales Person carry a warning instead of data.
+  const warning = (query.data as { warning?: string } | undefined)?.warning;
 
   const refresh = async () => {
     setPulling(true);
@@ -68,8 +71,8 @@ export function ResultLayout<T extends { warning?: string }>({ title, subtitle, 
           ) : null}
         </View>
         {query.isRefetchError ? <Notice text="Could not refresh. Showing what we loaded before." /> : null}
-        {query.data?.warning ? <Notice text={query.data.warning} /> : null}
-        {query.data ? (query.data.warning ? null : children(query.data)) : <PageLoading />}
+        {warning ? <Notice text={warning} /> : null}
+        {query.data ? (warning ? null : children(query.data)) : <PageLoading />}
       </ScrollView>
       <BottomBar>
         <RoundButton icon="back" accessibilityLabel="Back" onPress={goBack} />

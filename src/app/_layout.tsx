@@ -60,6 +60,9 @@ export default function RootLayout() {
             <Stack.Screen name="results/reports" />
             <Stack.Screen name="results/incentives" />
             <Stack.Screen name="results/leaderboard" />
+            <Stack.Screen name="categories" />
+            <Stack.Screen name="item-list" />
+            <Stack.Screen name="item/[code]" />
           </Stack.Protected>
         </Stack>
       </QueryClientProvider>

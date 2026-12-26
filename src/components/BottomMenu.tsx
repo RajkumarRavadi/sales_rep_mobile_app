@@ -15,7 +15,7 @@ const entries: { key: MenuKey; label: string; icon: IconName; href?: Href }[] = 
   { key: 'route', label: 'Route', icon: 'route' },
   { key: 'order', label: 'New order', icon: 'plus' },
   { key: 'customers', label: 'Customers', icon: 'customers', href: '/customers' },
-  { key: 'items', label: 'Items', icon: 'items' },
+  { key: 'items', label: 'Items', icon: 'items', href: '/items' },
 ];
 
 export function BottomMenu({ current }: { current: MenuKey }) {

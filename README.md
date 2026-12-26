@@ -46,13 +46,17 @@ server address or password: it loads the app from your computer. It is for testi
 - **More** (`src/features/more`): All tools menu and Alerts. Tools without a screen yet show greyed out.
 - **Results** (`src/features/results`): Past targets, Reports (by month, customer, item group; Send report
   emails it), Incentives and Leaderboard.
+- **Items** (`src/features/items`): the Items tab with Top, Overstock, Low, Soon and All lists (each its own API,
+  loading more as you scroll) and search by name, code or barcode; Categories; a per-category list with sort
+  (name, price, stock, newest) and filters (in stock, with an offer); and the item detail page (price and offer,
+  every price list and unit, stock per warehouse, incoming stock, offers, details, similar items).
 - **Customers** (`src/features/customers`), with the bottom menu. Tap a customer to open it.
 - **Customer detail** (`src/features/customer`): About (credit, overdue, contact with call and WhatsApp,
   address with directions, best time to visit, GSTIN, price list, payment terms, sales team), Insights
   (monthly sales chart for 5 or 10 months, order gap, next order, average order, payment habit, top items,
   suggestions) and Transactions (orders or invoices, page by page as you scroll).
 
-Buttons that lead to screens not built yet show but do nothing: Route, Items and New order in the menu, Orders /
+Buttons that lead to screens not built yet show but do nothing: Route and New order in the menu, Orders /
 Tasks / Offers on Home, most tools in More, add a customer, and new order. To connect them, set `href` in `src/components/BottomMenu.tsx`, and pass `onOrder` / `onPress` in
 `CustomersScreen.tsx`.
 

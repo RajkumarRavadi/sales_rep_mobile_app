@@ -11,6 +11,7 @@ export default function TabsLayout() {
     <Tabs tabBar={() => null} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.mist } }}>
       <Tabs.Screen name="home" />
       <Tabs.Screen name="customers" />
+      <Tabs.Screen name="items" />
     </Tabs>
   );
 }

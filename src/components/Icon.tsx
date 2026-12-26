@@ -3,6 +3,10 @@ import Svg, { Circle, Path } from 'react-native-svg';
 /** Line icons, drawn on a 24 x 24 grid with a stroke of 2, taken from the design. */
 const icons = {
   home: { d: 'M4 11l8-7 8 7v9h-5.5v-5.5h-5V20H4z' },
+  check: { d: 'M5 12.5l4.5 4.5L19 7' },
+  undo: { d: 'M8 5L4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11H8' },
+  received: { d: 'M12 4v13M6 11l6 6 6-6M5 21h14' },
+  send: { d: 'M4 12L20.5 4 15 20.5l-3.5-7z' },
   route: {
     d: 'M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5',
     circles: [[6, 19, 2.5], [18, 5, 2.5]],

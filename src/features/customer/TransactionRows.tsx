@@ -1,11 +1,12 @@
 import { memo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/Text';
 import { formatDay, formatMoney, formatShortMoney, formatMonth, plural } from '@/lib/format';
 import { colors, radius, space } from '@/theme';
 
 import { StatTile, TileGrid } from '@/components/Blocks';
+import { openTransaction } from '@/features/transactions/TransactionRowView';
 import type { InvoiceRow, InvoicesSummary, OrderRow, OrdersSummary } from './useCustomerDetail';
 
 export function OrdersSummaryTiles({ summary }: { summary: OrdersSummary }) {
@@ -58,6 +59,7 @@ export const OrderLine = memo(function OrderLine({ row, first, last }: { row: Or
     <Line
       first={first}
       last={last}
+      onPress={() => openTransaction('Sales Order', row.name)}
       title={row.name}
       detail={[formatDay(row.transaction_date), plural(row.items_count, 'item')].filter(Boolean).join(', ')}
       amount={formatMoney(row.grand_total)}
@@ -90,6 +92,7 @@ export const InvoiceLine = memo(function InvoiceLine({ row, first, last }: { row
     <Line
       first={first}
       last={last}
+      onPress={() => openTransaction('Sales Invoice', row.name)}
       title={row.name}
       detail={detail}
       amount={formatMoney(row.grand_total)}
@@ -100,6 +103,7 @@ export const InvoiceLine = memo(function InvoiceLine({ row, first, last }: { row
 });
 
 type LineProps = Edge & {
+  onPress: () => void;
   title: string;
   detail: string;
   amount: string;
@@ -108,10 +112,14 @@ type LineProps = Edge & {
 };
 
 /** Rows are drawn one by one while scrolling, so together they make up one card. */
-function Line({ first, last, title, detail, amount, status, statusColor }: LineProps) {
+function Line({ first, last, onPress, title, detail, amount, status, statusColor }: LineProps) {
   return (
     <View style={[styles.card, first && styles.firstCard, last && styles.lastCard]}>
-      <View accessible style={[styles.row, !first && styles.line]}>
+      <Pressable
+        accessibilityRole="button"
+        onPress={onPress}
+        style={({ pressed }) => [styles.row, !first && styles.line, pressed && styles.pressed]}
+      >
         <View style={styles.left}>
           <Text variant="row" numberOfLines={1}>
             {title}
@@ -126,7 +134,7 @@ function Line({ first, last, title, detail, amount, status, statusColor }: LineP
             {status}
           </Text>
         </View>
-      </View>
+      </Pressable>
     </View>
   );
 }
@@ -148,4 +156,5 @@ const styles = StyleSheet.create({
   left: { flex: 1, minWidth: 0 },
   right: { alignItems: 'flex-end' },
   detail: { marginTop: 3 },
+  pressed: { opacity: 0.6 },
 });

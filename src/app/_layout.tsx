@@ -63,6 +63,8 @@ export default function RootLayout() {
             <Stack.Screen name="categories" />
             <Stack.Screen name="item-list" />
             <Stack.Screen name="item/[code]" />
+            <Stack.Screen name="transactions" />
+            <Stack.Screen name="transaction/[doctype]/[name]" />
           </Stack.Protected>
         </Stack>
       </QueryClientProvider>

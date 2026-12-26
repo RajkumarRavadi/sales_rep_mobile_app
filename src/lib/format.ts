@@ -81,3 +81,13 @@ export function whatsappNumber(number: string) {
   const digits = number.replace(/\D/g, '');
   return digits.length === 10 ? `91${digits}` : digits;
 }
+
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/** Thursday 24 December, with the year when it is not this year. */
+export function formatLongDay(iso: string | null) {
+  if (!iso) return '';
+  const date = parseDay(iso);
+  const day = `${WEEKDAYS[date.getDay()]} ${date.getDate()} ${MONTH_NAMES[date.getMonth()]}`;
+  return date.getFullYear() === new Date().getFullYear() ? day : `${day} ${date.getFullYear()}`;
+}

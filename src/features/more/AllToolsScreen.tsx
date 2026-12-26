@@ -17,8 +17,8 @@ const GROUPS: { title: string; tools: Tool[] }[] = [
   {
     title: 'Selling',
     tools: [
-      { label: 'Orders', icon: 'cart' },
-      { label: 'Drafts', icon: 'document' },
+      { label: 'Transactions', icon: 'cart', href: '/transactions' },
+      { label: 'Drafts', icon: 'document', href: { pathname: '/transactions', params: { state: 'draft' } } },
       { label: 'Offers', icon: 'tag' },
       { label: 'Approvals', icon: 'checklist' },
     ],

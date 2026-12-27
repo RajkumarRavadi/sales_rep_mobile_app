@@ -1,29 +1,86 @@
-/** Groups digits the Indian way: 1234567 becomes 12,34,567. */
-function groupDigits(digits: string) {
-  const head = digits.slice(0, -3);
-  const tail = digits.slice(-3);
-  return head ? `${head.replace(/\B(?=(\d{2})+$)/g, ',')},${tail}` : tail;
+import { moneyFormat } from './moneyFormat';
+
+type Style = { group: string; decimal: string; indian: boolean };
+
+/** Separators and grouping from Frappe's pattern: "#,###.##", "#.###,##", "# ###.##", "#,##,###.##" ... */
+function styleOf(pattern: string, decimals: number): Style {
+  const indian = pattern.startsWith('#,##,###');
+  const decimal = decimals > 0 ? pattern.charAt(pattern.length - decimals - 1) : '.';
+  const body = decimals > 0 ? pattern.slice(0, pattern.length - decimals - 1) : pattern;
+  const firstGap = body.slice(1).search(/[^#]/);
+  const group = firstGap >= 0 ? (body.slice(1 + firstGap).match(/^[^#]+/)?.[0] ?? ',') : '';
+  return { group, decimal, indian };
 }
 
-export const formatCount = (count: number) => groupDigits(String(count));
+function groupDigits(digits: string, style: Style) {
+  if (!style.group) return digits;
+  if (style.indian) {
+    const head = digits.slice(0, -3);
+    const tail = digits.slice(-3);
+    return head ? `${head.replace(/\B(?=(\d{2})+$)/g, style.group)}${style.group}${tail}` : tail;
+  }
+  return digits.replace(/\B(?=(\d{3})+$)/g, style.group);
+}
 
-/** ₹12,400, or ₹1,500.50 when there are paise. */
-export function formatMoney(amount: number) {
-  const [rupees, paise] = Math.abs(amount).toFixed(2).split('.');
-  return `${amount < 0 ? '-' : ''}₹${groupDigits(rupees)}${paise === '00' ? '' : `.${paise}`}`;
+const currentStyle = () => {
+  const f = moneyFormat();
+  return styleOf(f.number_format, f.decimals);
+};
+
+/** A whole number with the company's grouping: 12,400 or 12.400 or 12,34,567. */
+export const formatCount = (count: number) => {
+  const sign = count < 0 ? '-' : '';
+  return `${sign}${groupDigits(String(Math.round(Math.abs(count))), currentStyle())}`;
+};
+
+function number(amount: number, decimals: number, style: Style) {
+  const [whole, fraction = ''] = Math.abs(amount).toFixed(decimals).split('.');
+  const grouped = groupDigits(whole, style);
+  // Whole amounts drop their zeros: 12,400 rather than 12,400.00.
+  return fraction && /[^0]/.test(fraction) ? `${grouped}${style.decimal}${fraction}` : grouped;
+}
+
+function withSymbol(text: string, negative: boolean, currency?: string | null) {
+  const f = moneyFormat();
+  const sign = negative ? '-' : '';
+  // An amount in another currency than the company's is written with its code: USD 1,200.
+  if (currency && f.currency && currency !== f.currency) return `${sign}${currency} ${text}`;
+  if (!f.symbol) return `${sign}${text}`;
+  if (f.symbol_on_right) return `${sign}${text} ${f.symbol}`;
+  // Letter symbols get a space (AED 1,200, CHF 50); signs like ₹ $ € sit close.
+  return `${sign}${f.symbol}${/[A-Za-z]$/.test(f.symbol) ? ' ' : ''}${text}`;
+}
+
+/** An amount in the company's currency and number format: ₹12,400, $1,500.50, 1.500,50 €. */
+export function formatMoney(amount: number, currency?: string | null) {
+  const f = moneyFormat();
+  return withSymbol(number(amount, f.decimals, currentStyle()), amount < 0, currency);
 }
 
 export const plural = (count: number, one: string, many = `${one}s`) =>
   `${formatCount(count)} ${count === 1 ? one : many}`;
 
-/** Short amounts for tiles: ₹1.13 L, ₹2.4 Cr; under a lakh the full amount. */
-export function formatShortMoney(amount: number) {
+/** Short amounts for tiles: 1.13 L / 2.4 Cr with Indian grouping, else 12.4K / 1.2M / 3B. */
+export function formatShortMoney(amount: number, currency?: string | null) {
   const size = Math.abs(amount);
-  const sign = amount < 0 ? '-' : '';
-  const trim = (value: number) => value.toFixed(2).replace(/\.?0+$/, '');
-  if (size >= 1e7) return `${sign}₹${trim(size / 1e7)} Cr`;
-  if (size >= 1e5) return `${sign}₹${trim(size / 1e5)} L`;
-  return formatMoney(Math.round(amount));
+  const style = currentStyle();
+  const trim = (value: number) => {
+    const text = value.toFixed(2).replace(/\.?0+$/, '');
+    return style.decimal === '.' ? text : text.replace('.', style.decimal);
+  };
+  const steps: [number, string][] = style.indian
+    ? [
+        [1e7, ' Cr'],
+        [1e5, ' L'],
+      ]
+    : [
+        [1e9, 'B'],
+        [1e6, 'M'],
+        [1e4, 'K'],
+      ];
+  const step = steps.find(([limit]) => size >= limit);
+  if (!step) return formatMoney(Math.round(amount), currency);
+  return withSymbol(`${trim(size / step[0])}${step[1]}`, amount < 0, currency);
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

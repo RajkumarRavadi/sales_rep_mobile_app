@@ -89,7 +89,7 @@ function ByMonth({ data }: { data: Report }) {
               style={styles.barColumn}
             >
               <Text variant="label" color={colors.grey}>
-                {(row.amount / 100000).toFixed(1)}
+                {formatShortMoney(row.amount)}
               </Text>
               <View
                 style={[
@@ -106,9 +106,6 @@ function ByMonth({ data }: { data: Report }) {
             </View>
           ))}
         </View>
-        <Text variant="detail" color={colors.grey}>
-          Numbers in lakhs
-        </Text>
       </Card>
       <View style={styles.tiles}>
         <Card style={styles.tile}>

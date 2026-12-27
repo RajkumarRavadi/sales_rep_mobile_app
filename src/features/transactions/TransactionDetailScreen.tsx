@@ -67,7 +67,7 @@ export function TransactionDetailScreen() {
 
 // ---------------------------------------------------------------- top
 
-/** The big number and what it means: "To be paid ₹30,250, due 28 Dec, ₹0 paid". */
+/** The big number and what it means: "To be paid 30,250, due 28 Dec, 0 paid". */
 function Summary({ data }: { data: TransactionDetail }) {
   const tone = toneColors[data.tone];
   const info = data.info;
@@ -90,7 +90,7 @@ function Summary({ data }: { data: TransactionDetail }) {
       <Text variant="detailStrong" color={tone.ink}>
         {data.workflow_state || data.label}
       </Text>
-      <Text variant="title">{formatMoney(data.totals.amount)}</Text>
+      <Text variant="title">{formatMoney(data.totals.amount, data.currency)}</Text>
       {facts.length > 0 ? (
         <Text variant="detail" color={colors.grey}>
           {facts.join(' · ')}

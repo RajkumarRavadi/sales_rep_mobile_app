@@ -6,15 +6,18 @@ import { useFonts } from 'expo-font';
 import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { queryClient } from '@/lib/query';
+import { refreshAppSettings } from '@/lib/appSettings';
+import { loadMoneyFormat } from '@/lib/moneyFormat';
 import { restoreSession, type SessionStatus, useSession } from '@/lib/session';
 import { colors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
-restoreSession();
+// The saved money format is read with the session, so the first screen shows the right currency.
+const opening = Promise.all([restoreSession(), loadMoneyFormat()]);
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -23,8 +26,16 @@ export default function RootLayout() {
     PlusJakartaSans_700Bold,
   });
   const { status } = useSession();
+  const [opened, setOpened] = useState(false);
+  useEffect(() => {
+    opening.then(() => setOpened(true));
+  }, []);
+  // Each start and each sign in asks the server how money is written for this company.
+  useEffect(() => {
+    if (status === 'signedIn') refreshAppSettings();
+  }, [status]);
   // If a font fails, the phone's own font is better than a stuck opening screen.
-  const ready = (fontsLoaded || !!fontError) && status !== 'loading';
+  const ready = (fontsLoaded || !!fontError) && status !== 'loading' && opened;
   const signedIn = status === 'signedIn';
 
   // Signing in or out (or the server ending the session) moves to the right screen.

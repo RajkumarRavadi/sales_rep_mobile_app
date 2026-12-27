@@ -44,11 +44,11 @@ function subLine(kind: Kind, row: TransactionRow) {
   return `${nounOf(kind)} ${row.name}${when ? `, ${when}` : ''}`;
 }
 
-/** The status under the amount: "Due 28 Dec", "₹12,400 left", "Ends 31 Dec", or the API's label. */
+/** The status under the amount: "Due 28 Dec", "12,400 left", "Ends 31 Dec", or the API's label. */
 function stateText(kind: Kind, row: TransactionRow) {
   if (row.workflow_state) return row.workflow_state;
   if (kind === 'invoices') {
-    if (row.app_status === 'part_paid' && row.outstanding) return `${formatMoney(row.outstanding)} left`;
+    if (row.app_status === 'part_paid' && row.outstanding) return `${formatMoney(row.outstanding, row.currency)} left`;
     if (row.app_status === 'due' && row.due_date) return `Due ${formatDay(row.due_date)}`;
   }
   if (kind === 'quotes' && row.app_status === 'open' && row.valid_till) return `Ends ${formatDay(row.valid_till)}`;
@@ -59,7 +59,7 @@ function stateText(kind: Kind, row: TransactionRow) {
 
 function valueText(kind: Kind, row: TransactionRow) {
   if (kind === 'deliveries' && row.total_qty) return plural(Math.round(row.total_qty), 'unit');
-  return formatMoney(row.amount);
+  return formatMoney(row.amount, row.currency);
 }
 
 type Props = { kind: Kind; row: TransactionRow };

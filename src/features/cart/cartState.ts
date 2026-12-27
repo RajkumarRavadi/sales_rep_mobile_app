@@ -2,6 +2,7 @@ import { Alert } from 'react-native';
 import { useSyncExternalStore } from 'react';
 
 import { type ApiError, apiPost } from '@/lib/api';
+import { moneyFormat } from '@/lib/moneyFormat';
 import { queryClient } from '@/lib/query';
 
 import type { Cart, CartLine } from './useCart';
@@ -123,7 +124,7 @@ function emptyCart(customer: string): Cart {
   return {
     cart: null,
     customer_id: customer,
-    currency: 'INR',
+    currency: moneyFormat().currency || null,
     price_list: null,
     lines: [],
     count: 0,

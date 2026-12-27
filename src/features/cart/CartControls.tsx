@@ -13,10 +13,10 @@ import { useCart } from './useCart';
 
 export const qtyText = (n: number) => (Number.isInteger(n) ? formatCount(n) : String(Math.round(n * 1000) / 1000));
 
-type StepperProps = { qty: number; onChange: (qty: number) => void; label: string; compact?: boolean };
+type StepperProps = { qty: number; onChange: (qty: number) => void; label: string; compact?: boolean; wide?: boolean };
 
 /** − qty + in a light blue pill; "Add" when the quantity is 0. */
-export function Stepper({ qty, onChange, label, compact }: StepperProps) {
+export function Stepper({ qty, onChange, label, compact, wide }: StepperProps) {
   if (qty <= 0) {
     return (
       <Pressable
@@ -24,17 +24,17 @@ export function Stepper({ qty, onChange, label, compact }: StepperProps) {
         accessibilityLabel={`Add ${label}`}
         onPress={() => onChange(1)}
         hitSlop={6}
-        style={({ pressed }) => [styles.add, compact && styles.addCompact, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.add, compact && styles.addCompact, wide && styles.wide, pressed && styles.pressed]}
       >
-        <Icon name="plus" size={18} color={colors.white} />
-        <Text variant="control" color={colors.white}>
+        <Icon name="plus" size={20} color={colors.blue} />
+        <Text variant="button" color={colors.blue}>
           Add
         </Text>
       </Pressable>
     );
   }
   return (
-    <View accessibilityLabel={`${label}: ${qtyText(qty)}`} style={[styles.stepper, compact && styles.stepperCompact]}>
+    <View accessibilityLabel={`${label}: ${qtyText(qty)}`} style={[styles.stepper, compact && styles.stepperCompact, wide && styles.wide]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`One less ${label}`}
@@ -42,9 +42,9 @@ export function Stepper({ qty, onChange, label, compact }: StepperProps) {
         hitSlop={6}
         style={styles.stepTouch}
       >
-        <Icon name={qty <= 1 ? 'close' : 'minus'} size={18} color={colors.blue} />
+        <Icon name={qty <= 1 ? 'close' : 'minus'} size={20} color={colors.white} />
       </Pressable>
-      <Text variant="control" color={colors.blue} style={styles.qty}>
+      <Text variant="button" color={colors.white} style={[styles.qty, wide && styles.qtyWide]} accessibilityLiveRegion="polite">
         {qtyText(qty)}
       </Text>
       <Pressable
@@ -54,7 +54,7 @@ export function Stepper({ qty, onChange, label, compact }: StepperProps) {
         hitSlop={6}
         style={styles.stepTouch}
       >
-        <Icon name="plus" size={18} color={colors.blue} />
+        <Icon name="plus" size={20} color={colors.white} />
       </Pressable>
     </View>
   );
@@ -101,7 +101,7 @@ export function CartButton() {
   );
 }
 
-/** "Taking order for Sai Durga · 3 items · ₹12,400" above the bottom menu, with the way to the cart. */
+/** "Order for Sai Durga · 3 items · 12,400" above the bottom menu, with the way to the cart. */
 export function CartBar() {
   const customer = useActiveCustomer();
   const cart = useCart(customer?.id);
@@ -153,21 +153,25 @@ const styles = StyleSheet.create({
     height: size.touch,
     paddingHorizontal: space.md,
     borderRadius: radius.round,
-    backgroundColor: colors.blue,
+    backgroundColor: colors.lightBlue,
     alignSelf: 'flex-start',
+    justifyContent: 'center',
   },
   addCompact: { height: 36 },
+  wide: { alignSelf: 'stretch', flex: 1, height: 52, borderRadius: 26 },
   stepper: {
     flexDirection: 'row',
     alignItems: 'center',
     height: size.touch,
     borderRadius: radius.round,
-    backgroundColor: colors.lightBlue,
+    backgroundColor: colors.blue,
     alignSelf: 'flex-start',
+    justifyContent: 'space-between',
   },
   stepperCompact: { height: 36 },
-  stepTouch: { width: 40, height: '100%', alignItems: 'center', justifyContent: 'center' },
+  stepTouch: { width: 44, height: '100%', alignItems: 'center', justifyContent: 'center' },
   qty: { minWidth: 28, textAlign: 'center' },
+  qtyWide: { flex: 1 },
   barWrap: { width: '100%', maxWidth: size.maxContent, alignSelf: 'center', paddingHorizontal: space.xl, paddingTop: space.sm },
   bar: {
     flexDirection: 'row',
